@@ -27,6 +27,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             println!("PartOne: {p1}\nPartTwo: {p2}");
         }
 
+        "3" => {
+            let (p1, p2) = y2026::day03::run(path)?;
+            println!("PartOne: {p1}\nPartTwo: {p2}");
+        }
+
         _ => eprintln!("unknown day: {day}"),
     }
 

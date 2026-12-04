@@ -8,3 +8,7 @@ edition = "2024"
 [[bin]]
 name = "aoc"
 path = "main.rs"
+
+[[bin]]
+name = "new-day"
+path = "nd.rs"
