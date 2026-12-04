@@ -7,8 +7,8 @@ use std::path::Path;
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = env::args().collect();
 
-    let day = args.get(1).ok_or("day must be included")?;
-    let day_num: u8 = day.parse().map_err(|_| "day must be a number")?;
+    let unpadded_day = args.get(1).ok_or("day must be included")?;
+    let day_num: u8 = unpadded_day.parse().map_err(|_| "day must be a number")?;
     let day = format!("{day_num:02}");
     day.parse::<u8>()?;
 
@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     generate_input_files(&dir)?;
     generate_challenge_file(&day)?;
     update_mod_file(&day)?;
-    update_main_file(&day)?;
+    update_main_file(&day, &unpadded_day)?;
 
     Ok(())
 }
@@ -43,33 +43,41 @@ fn generate_challenge_file(day: &str) -> Result<(), Box<dyn Error>> {
 use std::error::Error;
 
 pub fn run(path: &str) -> Result<(i64, i64), Box<dyn Error>> {{
-    let input = fs::read_to_string(format!(\"y2026/{day}/{{path}}"))?;
+    let input = fs::read_to_string(format!("y2026/day{day}/{{path}}"))?;
 
-    Ok((part_one(&input)?, part_two(&input)?))
+    Ok((part_one(&input), part_two(&input)))
 }}
 
-fn part_one(input: &str) -> Result<i64, std::num::ParseIntError> {{
-    Ok(0)
+fn part_one(input: &str) -> i64 {{
+    0
 }}
 
-fn part_two(input: &str) -> Result<i64, std::num::ParseIntError> {{
-    Ok(0)
+fn part_two(input: &str) -> i64 {{
+    0
 }}
+
 
 #[cfg(test)]
 mod tests {{
     use super::*;
+    use std::collections::HashMap;
 
     #[test]
     fn part_one_test_input() {{
-        let (one, _) = run("test_input.txt").unwrap();
-        assert_eq!(one, 0);
+        let cases: HashMap<&str, i64> = HashMap::from([]);
+        for (input, expected) in cases {{
+            let one = part_one(input);
+            assert_eq!(one, expected);
+        }}
     }}
 
     #[test]
     fn part_two_test_input() {{
-        let (_, two) = run("test_input.txt").unwrap();
-        assert_eq!(two, 0);
+        let cases: HashMap<&str, i64> = HashMap::from([]);
+        for (input, expected) in cases {{
+            let two = part_two(input);
+            assert_eq!(two, expected);
+        }}
     }}
 }}
 "#
@@ -89,11 +97,11 @@ fn update_mod_file(day: &str) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn update_main_file(day: &str) -> Result<(), Box<dyn Error>> {
+fn update_main_file(day: &str, unpadded_day: &str) -> Result<(), Box<dyn Error>> {
     let mut contents = fs::read_to_string("main.rs")?;
 
     let branch = format!(
-        "        \"{day}\" => {{\n            let (p1, p2) = y2026::day{day}::run(path)?;\n            println!(\"PartOne: {{p1}}\\nPartTwo: {{p2}}\");\n        }}\n\n"
+        "        \"{unpadded_day}\" => {{\n            let (p1, p2) = y2026::day{day}::run(path)?;\n            println!(\"PartOne: {{p1}}\\nPartTwo: {{p2}}\");\n        }}\n\n"
     );
 
     contents = contents.replacen(
